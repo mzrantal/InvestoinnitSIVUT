@@ -44,9 +44,18 @@ jobs:
           done
           cp -r etusivu/. site/
 
+      - name: Tarkista salaisuudet
+        env:
+          TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          [ -n "$TOKEN" ] || { echo "::error::Salaisuus CLOUDFLARE_API_TOKEN puuttuu (Settings → Secrets and variables → Actions)"; exit 1; }
+          [ -n "$ACCOUNT" ] || { echo "::error::Salaisuus CLOUDFLARE_ACCOUNT_ID puuttuu (Settings → Secrets and variables → Actions)"; exit 1; }
+
       - name: Julkaise
         uses: cloudflare/wrangler-action@v3
         with:
+          wranglerVersion: "4"
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           # Luo projektin ensimmäisellä kerralla (virhe ohitetaan, jos se on jo olemassa)
